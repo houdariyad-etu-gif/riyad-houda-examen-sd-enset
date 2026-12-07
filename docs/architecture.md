@@ -33,13 +33,15 @@ flowchart LR
     BS --> BDB[(H2\nprojections bénéficiaires)]
     TS --> TDB[(H2\nprojections virements)]
 
-    CS -->|MCP, requêtes de lecture| BS
-    CS -->|MCP, requêtes de lecture| TS
+    HOST[Client IA compatible MCP] <-->|MCP Streamable HTTP| CS
+    CS -->|API de lecture| BS
+    CS -->|API de lecture| TS
 ```
 
 Les services métier séparent les opérations d'écriture (commandes et événements) des
 consultations (projections de lecture). Les événements sont conservés dans Axon Server;
-les projections H2 sont reconstruites à partir des événements.
+les projections H2 sont reconstruites à partir des événements. Le chatbot expose des
+outils MCP en lecture seule qui interrogent les API de lecture des services métier.
 
 ## Modèle de domaine global
 
