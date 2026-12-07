@@ -18,7 +18,10 @@ import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 
-@SpringBootTest
+@SpringBootTest(properties = {
+        "OPENAI_API_KEY=",
+        "spring.ai.openai.api-key=test-key"
+})
 @AutoConfigureMockMvc
 class ChatAssistantIntegrationTest {
 
