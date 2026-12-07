@@ -23,6 +23,10 @@
         <axon.version>4.10.3</axon.version>
     </properties>
 
+    <modules>
+        <module>config-service</module>
+    </modules>
+
     <dependencyManagement>
         <dependencies>
             <dependency>
