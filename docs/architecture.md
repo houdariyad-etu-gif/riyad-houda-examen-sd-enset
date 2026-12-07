@@ -1,0 +1,94 @@
+# Architecture technique
+
+## Choix retenus pour le POC
+
+- Java 21, Spring Boot 3.3.5 et Spring Cloud 2023.0.3.
+- Axon Framework et Axon Server pour CQRS, Event Sourcing et la communication événementielle.
+- Eureka pour l'enregistrement et la découverte des services.
+- H2 pour conserver les projections de lecture des services métier.
+- Angular pour l'interface web, qui communique avec le backend par l'API Gateway.
+- Le chatbot utilise MCP pour interroger les données de lecture des services métier.
+
+## Architecture des services
+
+```mermaid
+flowchart LR
+    U[Client web ou mobile] --> FE[Frontend Angular]
+    FE --> GW[API Gateway réactive]
+    GW --> BS[Beneficiary Service]
+    GW --> TS[Transfer Service]
+    GW --> CS[Chatbot Service]
+
+    CFG[Config Service] -. configuration .-> GW
+    CFG -. configuration .-> BS
+    CFG -. configuration .-> TS
+    CFG -. configuration .-> CS
+    REG[Discovery Service Eureka] -. découverte .-> GW
+    REG -. découverte .-> BS
+    REG -. découverte .-> TS
+    REG -. découverte .-> CS
+
+    BS <--> AX[Axon Server\nEvent Store et message broker]
+    TS <--> AX
+    BS --> BDB[(H2\nprojections bénéficiaires)]
+    TS --> TDB[(H2\nprojections virements)]
+
+    CS -->|MCP, requêtes de lecture| BS
+    CS -->|MCP, requêtes de lecture| TS
+```
+
+Les services métier séparent les opérations d'écriture (commandes et événements) des
+consultations (projections de lecture). Les événements sont conservés dans Axon Server;
+les projections H2 sont reconstruites à partir des événements.
+
+## Modèle de domaine global
+
+```mermaid
+classDiagram
+    class Beneficiary {
+        +UUID id
+        +String nom
+        +String prenom
+        +String rib
+        +PersonType typePersonne
+    }
+
+    class Transfer {
+        +UUID id
+        +UUID beneficiaryId
+        +String sourceRib
+        +BigDecimal montant
+        +String description
+        +Instant date
+        +TransferType type
+        +TransferStatus statut
+    }
+
+    class PersonType {
+        <<enumeration>>
+        PHYSICAL
+        LEGAL
+    }
+
+    class TransferType {
+        <<enumeration>>
+        NORMAL
+        INSTANTANEOUS
+    }
+
+    class TransferStatus {
+        <<enumeration>>
+        PENDING
+        EXECUTED
+        REJECTED
+        CANCELED
+    }
+
+    Beneficiary "1" <-- "0..*" Transfer : beneficiaryId
+    Beneficiary --> PersonType
+    Transfer --> TransferType
+    Transfer --> TransferStatus
+```
+
+Le bénéficiaire et le virement sont gérés par des services indépendants; le virement
+référence le bénéficiaire par son identifiant, sans relation JPA entre les services.
