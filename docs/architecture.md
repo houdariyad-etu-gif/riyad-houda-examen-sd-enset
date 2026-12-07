@@ -43,6 +43,10 @@ consultations (projections de lecture). Les événements sont conservés dans Ax
 les projections H2 sont reconstruites à partir des événements. Le chatbot expose des
 outils MCP en lecture seule qui interrogent les API de lecture des services métier.
 
+L'interface Angular se trouve dans `frontend/`. Depuis ce dossier, `npm install` installe
+les dépendances et `npm start` lance l'application sur `http://localhost:4200`. Le proxy
+de développement transmet `/api` à l'API Gateway sur le port 8080.
+
 ## Modèle de domaine global
 
 ```mermaid

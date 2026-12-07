@@ -1,0 +1,137 @@
+<div class="shell">
+  <aside class="sidebar">
+    <a class="brand" href="#" (click)="section = 'overview'; $event.preventDefault()">
+      <span class="brand-mark">e</span>
+      <span>enset<span class="brand-light">bank</span></span>
+    </a>
+    <div class="nav-caption">ESPACE BANCAIRE</div>
+    <nav>
+      <button [class.active]="section === 'overview'" (click)="section = 'overview'"><span>⌂</span> Vue d’ensemble</button>
+      <button [class.active]="section === 'beneficiaries'" (click)="section = 'beneficiaries'"><span>♙</span> Bénéficiaires</button>
+      <button [class.active]="section === 'transfers'" (click)="section = 'transfers'"><span>⇄</span> Virements</button>
+      <button [class.active]="section === 'assistant'" (click)="section = 'assistant'"><span>✦</span> Assistant IA</button>
+    </nav>
+    <div class="sidebar-bottom">
+      <div class="secure"><span class="secure-dot"></span><span>Connexion sécurisée<br><small>Vos données sont protégées</small></span></div>
+      <div class="profile"><div class="avatar">RH</div><div><strong>Riyad Houda</strong><small>Client particulier</small></div><span class="more">···</span></div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div class="breadcrumb">Espace client <span>/</span> <strong>{{ section === 'overview' ? 'Vue d’ensemble' : section === 'beneficiaries' ? 'Bénéficiaires' : section === 'transfers' ? 'Virements' : 'Assistant IA' }}</strong></div>
+      <div class="top-actions"><span class="today">● &nbsp;Espace personnel</span><button class="icon-button" aria-label="Notifications">♧<i></i></button></div>
+    </header>
+
+    <section class="content">
+      <div class="welcome-row">
+        <div>
+          <div class="eyebrow">LUNDI 7 DÉCEMBRE 2026</div>
+          <h1>{{ section === 'overview' ? 'Bonjour Riyad' : section === 'beneficiaries' ? 'Mes bénéficiaires' : section === 'transfers' ? 'Mes virements' : 'Votre assistant bancaire' }}<span class="wave" *ngIf="section === 'overview'">✳</span></h1>
+          <p>{{ section === 'overview' ? 'Voici un aperçu de votre espace bancaire.' : section === 'beneficiaries' ? 'Gérez les destinataires de vos virements.' : section === 'transfers' ? 'Consultez et initiez vos opérations.' : 'Posez vos questions en langage naturel.' }}</p>
+        </div>
+        <button class="outline-button" (click)="refresh()" [disabled]="loading"><span>↻</span> {{ loading ? 'Actualisation…' : 'Actualiser' }}</button>
+      </div>
+
+      <div class="feedback error" *ngIf="error">{{ error }}</div>
+      <div class="feedback success" *ngIf="notice">{{ notice }}</div>
+
+      <ng-container *ngIf="section === 'overview'">
+        <div class="summary-grid">
+          <article class="summary-card balance-card">
+            <div class="card-top"><span>Solde du compte</span><span class="card-icon">◉</span></div>
+            <div class="balance">•••••••• <span>DH</span></div>
+            <div class="card-foot"><span>Compte principal</span><span class="live-dot"></span> Données de démonstration</div>
+          </article>
+          <article class="summary-card">
+            <div class="card-top"><span>Bénéficiaires</span><span class="mini-icon green">♙</span></div>
+            <div class="metric">{{ beneficiaries.length }} <small>destinataires</small></div>
+            <button class="text-link" (click)="section = 'beneficiaries'">Gérer mes bénéficiaires <span>→</span></button>
+          </article>
+          <article class="summary-card">
+            <div class="card-top"><span>Virements</span><span class="mini-icon blue">⇄</span></div>
+            <div class="metric">{{ transfers.length }} <small>opérations</small></div>
+            <button class="text-link" (click)="section = 'transfers'">Voir les virements <span>→</span></button>
+          </article>
+        </div>
+        <div class="dashboard-grid">
+          <section class="panel activity-panel">
+            <div class="panel-heading"><div><h2>Activité récente</h2><p>Vos dernières opérations bancaires</p></div><button class="subtle-button" (click)="section = 'transfers'">Tout voir <span>→</span></button></div>
+            <div class="empty-state" *ngIf="transfers.length === 0"><div class="empty-icon">⇄</div><strong>Aucune opération pour le moment</strong><span>Vos virements apparaîtront ici.</span><button class="primary-button compact" (click)="section = 'transfers'">Créer un virement <span>→</span></button></div>
+            <div class="activity-row" *ngFor="let transfer of transfers.slice(0, 4)">
+              <div class="transaction-icon">↗</div><div class="transaction-name"><strong>{{ transfer.description || 'Virement bancaire' }}</strong><small>{{ transfer.date | date:'dd MMM yyyy, HH:mm' }}</small></div>
+              <span class="status" [ngClass]="transfer.status.toLowerCase()">{{ transfer.status }}</span><strong class="transaction-amount">− {{ transfer.amount | number:'1.2-2' }} DH</strong>
+            </div>
+          </section>
+          <section class="assistant-card">
+            <div class="assistant-orb">✦</div><span class="tag">ASSISTANT INTELLIGENT</span>
+            <h2>Besoin d’un coup de main ?</h2><p>Votre assistant bancaire répond à vos questions sur vos bénéficiaires et vos virements.</p>
+            <button class="assistant-button" (click)="section = 'assistant'">Discuter avec l’assistant <span>→</span></button>
+            <div class="sparkle sparkle-one">✳</div><div class="sparkle sparkle-two">✦</div>
+          </section>
+        </div>
+      </ng-container>
+
+      <ng-container *ngIf="section === 'beneficiaries'">
+        <div class="dashboard-grid management-grid">
+          <section class="panel">
+            <div class="panel-heading"><div><h2>Liste des bénéficiaires</h2><p>{{ beneficiaries.length }} destinataire(s) enregistré(s)</p></div></div>
+            <div class="empty-state" *ngIf="beneficiaries.length === 0"><div class="empty-icon">♙</div><strong>Aucun bénéficiaire enregistré</strong><span>Ajoutez un destinataire à l’aide du formulaire.</span></div>
+            <div class="beneficiary-row" *ngFor="let beneficiary of beneficiaries">
+              <div class="avatar beneficiary-avatar">{{ (beneficiary.prenom || beneficiary.nom).slice(0, 1) }}{{ beneficiary.nom.slice(0, 1) }}</div>
+              <div class="transaction-name"><strong>{{ beneficiary.prenom }} {{ beneficiary.nom }}</strong><small>{{ beneficiary.rib }}</small></div>
+              <span class="person-type">{{ beneficiary.typePersonne === 'PHYSICAL' ? 'Particulier' : 'Entreprise' }}</span>
+            </div>
+          </section>
+          <section class="panel form-panel">
+            <div class="panel-heading"><div><h2>Ajouter un bénéficiaire</h2><p>Les champs marqués sont obligatoires.</p></div></div>
+            <form (ngSubmit)="createBeneficiary()">
+              <label>Type de bénéficiaire<select name="beneficiaryType" [(ngModel)]="beneficiaryForm.typePersonne"><option value="PHYSICAL">Particulier</option><option value="LEGAL">Entreprise</option></select></label>
+              <label>Nom *<input name="beneficiaryName" required [(ngModel)]="beneficiaryForm.nom" placeholder="Ex. Alami"></label>
+              <label>Prénom<input name="beneficiaryFirstName" [(ngModel)]="beneficiaryForm.prenom" placeholder="Ex. Sara"></label>
+              <label>RIB *<input name="beneficiaryRib" required [(ngModel)]="beneficiaryForm.rib" placeholder="Saisir le RIB"></label>
+              <button class="primary-button full" [disabled]="saving">{{ saving ? 'Enregistrement…' : 'Ajouter le bénéficiaire' }} <span>→</span></button>
+            </form>
+          </section>
+        </div>
+      </ng-container>
+
+      <ng-container *ngIf="section === 'transfers'">
+        <div class="dashboard-grid management-grid">
+          <section class="panel">
+            <div class="panel-heading"><div><h2>Historique des virements</h2><p>{{ transfers.length }} opération(s)</p></div></div>
+            <div class="empty-state" *ngIf="transfers.length === 0"><div class="empty-icon">⇄</div><strong>Aucun virement pour le moment</strong><span>Créez un ordre avec le formulaire.</span></div>
+            <div class="activity-row transfer-row" *ngFor="let transfer of transfers">
+              <div class="transaction-icon">↗</div><div class="transaction-name"><strong>{{ transfer.description || 'Virement bancaire' }}</strong><small>{{ transfer.date | date:'dd MMM yyyy, HH:mm' }} · {{ transfer.sourceRib }}</small></div>
+              <span class="status" [ngClass]="transfer.status.toLowerCase()">{{ transfer.status }}</span><strong class="transaction-amount">− {{ transfer.amount | number:'1.2-2' }} DH</strong>
+            </div>
+          </section>
+          <section class="panel form-panel">
+            <div class="panel-heading"><div><h2>Nouveau virement</h2><p>Montant minimum : 100 DH.</p></div></div>
+            <form (ngSubmit)="createTransfer()">
+              <label>Bénéficiaire *<select name="transferBeneficiary" required [(ngModel)]="transferForm.beneficiaryId"><option value="" disabled>Choisir un bénéficiaire</option><option *ngFor="let beneficiary of beneficiaries" [value]="beneficiary.id">{{ beneficiary.prenom }} {{ beneficiary.nom }} — {{ beneficiary.rib }}</option></select></label>
+              <label>RIB du compte source *<input name="sourceRib" required [(ngModel)]="transferForm.sourceRib" placeholder="Votre RIB"></label>
+              <label>Montant (DH) *<input name="amount" type="number" min="100.01" step="0.01" required [(ngModel)]="transferForm.amount"></label>
+              <label>Type de virement<select name="transferType" [(ngModel)]="transferForm.type"><option value="NORMAL">Normal</option><option value="INSTANTANEOUS">Instantané</option></select></label>
+              <label>Description<input name="description" [(ngModel)]="transferForm.description" placeholder="Motif du virement"></label>
+              <button class="primary-button full" [disabled]="saving || beneficiaries.length === 0">{{ saving ? 'Envoi…' : 'Confirmer le virement' }} <span>→</span></button>
+            </form>
+          </section>
+        </div>
+      </ng-container>
+
+      <ng-container *ngIf="section === 'assistant'">
+        <section class="panel chat-panel">
+          <div class="panel-heading"><div><h2>Assistant bancaire</h2><p><span class="online-dot"></span> En ligne · Réponses en français</p></div><span class="chat-badge">✦ IA</span></div>
+          <div class="chat-messages">
+            <div class="chat-message" *ngFor="let item of messages" [class.from-user]="item.from === 'user'"><div class="chat-avatar">{{ item.from === 'user' ? 'RH' : '✦' }}</div><div class="bubble">{{ item.text }}</div></div>
+          </div>
+          <form class="chat-form" (ngSubmit)="sendMessage()"><input name="chatMessage" [(ngModel)]="message" placeholder="Écrivez votre message…" autocomplete="off"><button class="primary-button" [disabled]="!message.trim()">Envoyer <span>→</span></button></form>
+          <div class="chat-hint">L’assistant peut consulter vos bénéficiaires et virements. Il ne réalise aucune opération.</div>
+        </section>
+      </ng-container>
+
+      <footer>© 2026 EnsetBank <span>Une banque plus simple, à votre rythme.</span></footer>
+    </section>
+  </main>
+</div>
