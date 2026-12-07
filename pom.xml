@@ -25,6 +25,7 @@
 
     <modules>
         <module>config-service</module>
+        <module>beneficiary-service</module>
     </modules>
 
     <dependencyManagement>
