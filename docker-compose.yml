@@ -48,7 +48,7 @@ services:
       EUREKA_URL: http://discovery-service:8761/eureka/
       BENEFICIARIES_URL: http://beneficiary-service:8081
       TRANSFERS_URL: http://transfer-service:8082
-      OPENAI_API_KEY:
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-local-disabled}
     depends_on:
       - discovery-service
       - beneficiary-service
