@@ -1,0 +1,80 @@
+services:
+  discovery-service:
+    build:
+      context: .
+      args:
+        MODULE: discovery-service
+    ports:
+      - "8761:8761"
+
+  config-service:
+    build:
+      context: .
+      args:
+        MODULE: config-service
+    ports:
+      - "8888:8888"
+
+  beneficiary-service:
+    build:
+      context: .
+      args:
+        MODULE: beneficiary-service
+    environment:
+      EUREKA_URL: http://discovery-service:8761/eureka/
+    depends_on:
+      - discovery-service
+    ports:
+      - "8081:8081"
+
+  transfer-service:
+    build:
+      context: .
+      args:
+        MODULE: transfer-service
+    environment:
+      EUREKA_URL: http://discovery-service:8761/eureka/
+    depends_on:
+      - discovery-service
+    ports:
+      - "8082:8082"
+
+  chatbot-service:
+    build:
+      context: .
+      args:
+        MODULE: chatbot-service
+    environment:
+      EUREKA_URL: http://discovery-service:8761/eureka/
+      BENEFICIARIES_URL: http://beneficiary-service:8081
+      TRANSFERS_URL: http://transfer-service:8082
+      OPENAI_API_KEY:
+    depends_on:
+      - discovery-service
+      - beneficiary-service
+      - transfer-service
+    ports:
+      - "8083:8083"
+
+  gateway-service:
+    build:
+      context: .
+      args:
+        MODULE: gateway-service
+    environment:
+      EUREKA_URL: http://discovery-service:8761/eureka/
+    depends_on:
+      - discovery-service
+      - beneficiary-service
+      - transfer-service
+      - chatbot-service
+    ports:
+      - "8080:8080"
+
+  frontend:
+    build:
+      context: ./frontend
+    depends_on:
+      - gateway-service
+    ports:
+      - "4200:80"

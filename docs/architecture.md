@@ -47,6 +47,13 @@ L'interface Angular se trouve dans `frontend/`. Depuis ce dossier, `npm install`
 les dépendances et `npm start` lance l'application sur `http://localhost:4200`. Le proxy
 de développement transmet `/api` à l'API Gateway sur le port 8080.
 
+## Lancement avec Docker Compose
+
+Depuis la racine du dépôt, exécuter `docker compose up --build`. L'interface est disponible
+sur `http://localhost:4200`, la gateway sur `http://localhost:8080` et Eureka sur
+`http://localhost:8761`. Pour activer les réponses OpenAI, définir `OPENAI_API_KEY` dans
+l'environnement avant de démarrer Compose; sans clé, le chatbot conserve ses réponses locales.
+
 ## Modèle de domaine global
 
 ```mermaid
